@@ -173,39 +173,201 @@ Before you begin, make sure you have:
 - **Node.js** (v16 or higher) — [Download here](https://nodejs.org/)
 - **MySQL** (v8.0 or higher)
 - **npm** (comes bundled with Node.js)
+- **Homebrew** (Mac only) — [Install here](https://brew.sh/)
 
-### Installing MySQL on Mac (via Homebrew)
+---
+
+## 🗄️ MySQL Setup (First-Time Guide)
+
+> If you already have MySQL installed and running, skip to [Installation & Setup](#️-installation--setup).
+
+### 🍎 Mac (via Homebrew)
+
+#### Step 1 — Install MySQL
 
 ```bash
-# Install MySQL
 brew install mysql
-
-# Start MySQL service (auto-starts on reboot)
-brew services start mysql
-
-# Secure the installation (set root password)
-mysql_secure_installation
-
-# Verify it's running
-mysql -u root -p
-# Type your password, then type 'exit' to quit
 ```
 
-### Installing MySQL on Windows
+This downloads and installs MySQL. Takes 1-2 minutes. You'll see output ending with:
 
-1. Download the [MySQL Installer](https://dev.mysql.com/downloads/installer/)
-2. Run the installer and choose "Developer Default"
-3. Set a root password during setup
-4. MySQL will auto-start as a Windows service
+```
+==> Summary
+🍺  /opt/homebrew/Cellar/mysql/9.x.x: ...
+```
 
-### Installing MySQL on Linux (Ubuntu/Debian)
+#### Step 2 — Start MySQL Server
+
+```bash
+brew services start mysql
+```
+
+This starts MySQL as a background service and **auto-starts it on every reboot**. You should see:
+
+```
+==> Successfully started `mysql` (label: homebrew.mxcl.mysql)
+```
+
+#### Step 3 — Secure the Installation (Set Root Password)
+
+```bash
+mysql_secure_installation
+```
+
+This is an interactive setup wizard. Here's exactly what you'll see and what to answer:
+
+```
+Securing the MySQL server deployment.
+Connecting to MySQL using a blank password.
+
+VALIDATE PASSWORD COMPONENT can be used to test passwords
+and improve security...
+Would you like to setup VALIDATE PASSWORD component?
+
+Press y|Y for Yes, any other key for No:
+```
+👉 **Press `N`** (not needed for local development)
+
+```
+Please set the password for root here.
+
+New password:
+Re-enter new password:
+```
+👉 **Type a password and remember it!** You'll need this for the `.env` file later.
+
+```
+Remove anonymous users? (Press y|Y for Yes, any other key for No) :
+```
+👉 **Press `Y`**
+
+```
+Disallow root login remotely? (Press y|Y for Yes, any other key for No) :
+```
+👉 **Press `Y`**
+
+```
+Remove test database and access to it? (Press y|Y for Yes, any other key for No) :
+```
+👉 **Press `Y`**
+
+```
+Reload privilege tables now? (Press y|Y for Yes, any other key for No) :
+```
+👉 **Press `Y`**
+
+You should see `All done!` at the end.
+
+#### Step 4 — Verify MySQL is Working
+
+```bash
+mysql -u root -p
+```
+
+It will prompt `Enter password:` — type the password you set in Step 3.
+
+If successful, you'll see:
+
+```
+Welcome to the MySQL monitor. Commands end with ; or \g.
+Your MySQL connection id is 11
+Server version: 9.6.0 Homebrew
+...
+mysql>
+```
+
+Type `exit` and press Enter to quit the MySQL shell.
+
+✅ **MySQL is now installed, running, and secured on your Mac!**
+
+#### Quick Reference — MySQL Commands (Mac)
+
+| Command | What it does |
+|---------|-------------|
+| `brew services start mysql` | Start MySQL server |
+| `brew services stop mysql` | Stop MySQL server |
+| `brew services restart mysql` | Restart MySQL server |
+| `brew services list` | Check if MySQL is running |
+| `mysql -u root -p` | Open MySQL interactive shell |
+
+---
+
+### 🪟 Windows
+
+#### Step 1 — Download MySQL Installer
+
+Go to: https://dev.mysql.com/downloads/installer/
+
+Download the **MySQL Installer** (choose the full version, ~300MB).
+
+#### Step 2 — Run the Installer
+
+1. Launch the downloaded `.msi` file
+2. Choose **"Developer Default"** setup type → Click **Next**
+3. Click **Execute** to install all components
+4. During configuration:
+   - Keep defaults for networking (Port 3306)
+   - Set **Authentication Method** to "Use Strong Password Encryption"
+   - **Set a root password** — remember this!
+   - Keep "Configure MySQL Server as a Windows Service" checked ✅
+   - Click **Execute** → **Finish**
+
+#### Step 3 — Verify MySQL is Working
+
+Open **Command Prompt** or **PowerShell** and run:
+
+```bash
+mysql -u root -p
+```
+
+Type your password → you should see the `mysql>` prompt. Type `exit` to quit.
+
+> 💡 If `mysql` is not recognized, add `C:\Program Files\MySQL\MySQL Server 9.0\bin` to your system's PATH environment variable.
+
+---
+
+### 🐧 Linux (Ubuntu / Debian)
+
+#### Step 1 — Install MySQL
 
 ```bash
 sudo apt update
-sudo apt install mysql-server
+sudo apt install mysql-server -y
+```
+
+#### Step 2 — Start MySQL
+
+```bash
 sudo systemctl start mysql
+sudo systemctl enable mysql    # Auto-start on boot
+```
+
+#### Step 3 — Secure the Installation
+
+```bash
 sudo mysql_secure_installation
 ```
+
+Follow the same prompts as described in the Mac section above (set password, remove anonymous users, etc.).
+
+#### Step 4 — Verify
+
+```bash
+sudo mysql -u root -p
+```
+
+Type your password → you should see the `mysql>` prompt. Type `exit` to quit.
+
+---
+
+### 🔧 Troubleshooting MySQL
+
+| Problem | Solution |
+|---------|----------|
+| `ERROR 2002: Can't connect to local MySQL server` | MySQL is not running. Start it with `brew services start mysql` (Mac) or `sudo systemctl start mysql` (Linux) |
+| `ERROR 1045: Access denied for user 'root'` | Wrong password. Reset it or re-run `mysql_secure_installation` |
+| `mysql: command not found` | MySQL is not in your PATH. Reinstall or add the bin directory to PATH |
+| `ERROR 2003: Can't connect to MySQL server on 'localhost'` | Check if MySQL is running on port 3306: `brew services list` (Mac) or `sudo systemctl status mysql` (Linux) |
 
 ---
 
@@ -226,10 +388,10 @@ npm install
 
 This installs all packages listed in `package.json`:
 - `express` — web framework
-- `mysql2` — MySQL driver
+- `mysql2` — MySQL driver with async/await support
 - `cors` — cross-origin support
-- `dotenv` — environment variables
-- `nodemon` — dev auto-reload (devDependency)
+- `dotenv` — loads environment variables from `.env`
+- `nodemon` — auto-restarts server on file changes (devDependency)
 
 ### 3. Configure Environment Variables
 
@@ -237,21 +399,36 @@ This installs all packages listed in `package.json`:
 cp .env.example .env
 ```
 
-Then edit `.env` with your MySQL credentials:
+Open the `.env` file and update it with your MySQL credentials:
 
 ```env
 # Database Configuration
-DB_HOST=localhost        # MySQL host (localhost for local)
-DB_USER=root             # MySQL username
-DB_PASSWORD=your_pass    # ⚠️ Set your MySQL password here
-DB_NAME=school_management
-DB_PORT=3306             # Default MySQL port
+DB_HOST=localhost              # MySQL host (keep as localhost for local)
+DB_USER=root                   # MySQL username (default: root)
+DB_PASSWORD=your_password      # ⚠️ The password you set during mysql_secure_installation
+DB_NAME=school_management      # Database name (auto-created by the app)
+DB_PORT=3306                   # Default MySQL port (don't change unless custom)
 
 # Server Configuration
-PORT=3000                # Port the API will run on
+PORT=3000                      # Port the API will run on
 ```
 
-> ⚠️ **Important:** The `.env` file contains sensitive data and is excluded from Git via `.gitignore`. Never commit it.
+> ⚠️ **Important:** The `.env` file contains your database password and is excluded from Git via `.gitignore`. **Never commit this file.** The `.env.example` file (which IS committed) serves as a template for others.
+
+### 4. Make Sure MySQL is Running
+
+Before starting the server, confirm MySQL is up:
+
+```bash
+# Mac
+brew services list          # Look for 'mysql' with status 'started'
+
+# Linux
+sudo systemctl status mysql
+
+# Windows
+# Check Services app → MySQL should show 'Running'
+```
 
 ---
 
