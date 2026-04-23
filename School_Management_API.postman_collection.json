@@ -1,0 +1,208 @@
+{
+	"info": {
+		"_postman_id": "educase-school-mgmt-api",
+		"name": "School Management API - Educase India",
+		"description": "Postman collection for School Management APIs.\n\nThis collection contains two APIs:\n1. **Add School** - POST /addSchool\n2. **List Schools** - GET /listSchools\n\nReplace `{{base_url}}` with your deployed API URL or use `http://localhost:3000` for local testing.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/",
+					"host": ["{{base_url}}"],
+					"path": [""]
+				},
+				"description": "Check if the API server is running."
+			},
+			"response": [
+				{
+					"name": "Success",
+					"status": "OK",
+					"code": 200,
+					"body": "{\n    \"success\": true,\n    \"message\": \"School Management API is running\",\n    \"endpoints\": {\n        \"addSchool\": \"POST /addSchool\",\n        \"listSchools\": \"GET /listSchools?latitude=<lat>&longitude=<lng>\"\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "Add School",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Delhi Public School\",\n    \"address\": \"Sector 10, Dwarka, New Delhi, 110075\",\n    \"latitude\": 28.5921,\n    \"longitude\": 77.0460\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/addSchool",
+					"host": ["{{base_url}}"],
+					"path": ["addSchool"]
+				},
+				"description": "Add a new school to the database.\n\n**Required Fields:**\n- `name` (string) - Name of the school\n- `address` (string) - Full address of the school\n- `latitude` (float) - Latitude coordinate (-90 to 90)\n- `longitude` (float) - Longitude coordinate (-180 to 180)"
+			},
+			"response": [
+				{
+					"name": "Success - School Added",
+					"status": "Created",
+					"code": 201,
+					"body": "{\n    \"success\": true,\n    \"message\": \"School added successfully\",\n    \"data\": {\n        \"id\": 1,\n        \"name\": \"Delhi Public School\",\n        \"address\": \"Sector 10, Dwarka, New Delhi, 110075\",\n        \"latitude\": 28.5921,\n        \"longitude\": 77.046\n    }\n}"
+				},
+				{
+					"name": "Error - Missing Fields",
+					"status": "Bad Request",
+					"code": 400,
+					"body": "{\n    \"success\": false,\n    \"message\": \"All fields are required: name, address, latitude, longitude\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Add School - Example 2 (Ryan International)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Ryan International School\",\n    \"address\": \"Sector 40, Gurugram, Haryana, 122001\",\n    \"latitude\": 28.4595,\n    \"longitude\": 77.0266\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/addSchool",
+					"host": ["{{base_url}}"],
+					"path": ["addSchool"]
+				},
+				"description": "Add another school for testing proximity sorting."
+			},
+			"response": []
+		},
+		{
+			"name": "Add School - Example 3 (St. Mary's)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"St. Mary's School\",\n    \"address\": \"Safdarjung Enclave, New Delhi, 110029\",\n    \"latitude\": 28.5612,\n    \"longitude\": 77.1950\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/addSchool",
+					"host": ["{{base_url}}"],
+					"path": ["addSchool"]
+				},
+				"description": "Add a third school for testing."
+			},
+			"response": []
+		},
+		{
+			"name": "Add School - Example 4 (Modern School)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Modern School\",\n    \"address\": \"Barakhamba Road, New Delhi, 110001\",\n    \"latitude\": 28.6315,\n    \"longitude\": 77.2267\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/addSchool",
+					"host": ["{{base_url}}"],
+					"path": ["addSchool"]
+				},
+				"description": "Add a fourth school for testing."
+			},
+			"response": []
+		},
+		{
+			"name": "List Schools (Sorted by Proximity)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/listSchools?latitude=28.6139&longitude=77.2090",
+					"host": ["{{base_url}}"],
+					"path": ["listSchools"],
+					"query": [
+						{
+							"key": "latitude",
+							"value": "28.6139",
+							"description": "User's current latitude (e.g., India Gate, New Delhi)"
+						},
+						{
+							"key": "longitude",
+							"value": "77.2090",
+							"description": "User's current longitude (e.g., India Gate, New Delhi)"
+						}
+					]
+				},
+				"description": "Fetch all schools sorted by proximity to the user's location.\n\n**Required Query Parameters:**\n- `latitude` (float) - User's current latitude\n- `longitude` (float) - User's current longitude\n\nThe response includes a `distance` field (in km) for each school."
+			},
+			"response": [
+				{
+					"name": "Success - Schools Listed",
+					"status": "OK",
+					"code": 200,
+					"body": "{\n    \"success\": true,\n    \"message\": \"Found 4 school(s)\",\n    \"data\": [\n        {\n            \"id\": 4,\n            \"name\": \"Modern School\",\n            \"address\": \"Barakhamba Road, New Delhi, 110001\",\n            \"latitude\": 28.6315,\n            \"longitude\": 77.2267,\n            \"distance\": 2.62\n        },\n        {\n            \"id\": 3,\n            \"name\": \"St. Mary's School\",\n            \"address\": \"Safdarjung Enclave, New Delhi, 110029\",\n            \"latitude\": 28.5612,\n            \"longitude\": 77.195,\n            \"distance\": 5.95\n        },\n        {\n            \"id\": 1,\n            \"name\": \"Delhi Public School\",\n            \"address\": \"Sector 10, Dwarka, New Delhi, 110075\",\n            \"latitude\": 28.5921,\n            \"longitude\": 77.046,\n            \"distance\": 17.34\n        },\n        {\n            \"id\": 2,\n            \"name\": \"Ryan International School\",\n            \"address\": \"Sector 40, Gurugram, Haryana, 122001\",\n            \"latitude\": 28.4595,\n            \"longitude\": 77.0266,\n            \"distance\": 24.59\n        }\n    ]\n}"
+				},
+				{
+					"name": "Error - Missing Parameters",
+					"status": "Bad Request",
+					"code": 400,
+					"body": "{\n    \"success\": false,\n    \"message\": \"Both latitude and longitude query parameters are required\"\n}"
+				}
+			]
+		},
+		{
+			"name": "List Schools (From Mumbai)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/listSchools?latitude=19.0760&longitude=72.8777",
+					"host": ["{{base_url}}"],
+					"path": ["listSchools"],
+					"query": [
+						{
+							"key": "latitude",
+							"value": "19.0760",
+							"description": "User's latitude (Mumbai)"
+						},
+						{
+							"key": "longitude",
+							"value": "72.8777",
+							"description": "User's longitude (Mumbai)"
+						}
+					]
+				},
+				"description": "Test listing schools from a different city (Mumbai) to see larger distances."
+			},
+			"response": []
+		}
+	]
+}
